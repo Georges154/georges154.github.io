@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arcade</title>
+<meta name="theme-color" content="#0f0d1a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--bg:#0f0d1a;--panel:#1a1730;--line:#322d55;--fg:#f7f3ff;--muted:#a8a1c9;
+--display:"Lilita One","Impact",system-ui,sans-serif;--body:"Nunito",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html,body{min-height:100%}
+body{margin:0;color:var(--fg);font:600 16px/1.4 var(--body);background-color:var(--bg);
+background-image:radial-gradient(circle at 0% 0%,rgba(255,61,127,.22),transparent 45%),radial-gradient(circle at 100% 100%,rgba(255,122,26,.20),transparent 45%);background-attachment:fixed;
+padding:calc(env(safe-area-inset-top,0px) + 28px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(52px,16vw,84px);line-height:.9;margin:0;text-align:center;letter-spacing:.02em;
+background:linear-gradient(90deg,#ff3d7f,#ffd23f 55%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{text-align:center;color:var(--muted);margin:-8px 0 0;font-size:17px}
+.grid{display:grid;gap:14px}
+.card{display:flex;gap:16px;align-items:center;text-decoration:none;color:inherit;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:14px;position:relative;transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-3px);border-color:var(--a)}
+a.card:active{transform:scale(.985)}
+a.card:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+.tile{flex:none;width:84px;height:84px;border-radius:20px;display:grid;place-items:center;font-size:44px;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.info{min-width:0;flex:1}
+.name{font-family:var(--display);font-size:26px;line-height:1.05;margin:0 0 4px}
+.desc{margin:0 0 8px;color:var(--muted);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);color:var(--muted)}
+.go{font-family:var(--display);font-size:26px;color:var(--a);flex:none;padding-right:4px}
+.badge{position:absolute;top:-9px;right:14px;background:#ffd23f;color:#1a0f33;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px}
+.card.soon{border-style:dashed;opacity:.65}
+.card.soon .tile{background:#231f40;box-shadow:none}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="site">ARCADE</h1>
+  <p class="tag">Tous mes petits jeux au même endroit.</p>
+  <main class="grid" id="grid"></main>
+  <p class="foot" id="count"></p>
+</div>
+
+<script>
+/* ===== TES JEUX =====
+   Pour ajouter un jeu : copie une ligne, change les infos, ajoute une virgule.
+   Le plus récent en premier. new:true affiche le badge « Nouveau ».
+   Un jeu sans url s'affiche comme « bientôt ». c1 et c2 = les couleurs de l'icône. */
+const SITE="ARCADE";
+const GAMES=[
+  {name:"La Bombe",emoji:"💣",desc:"Un mot, puis tu passes le téléphone. Penche-le pour passer !",url:"https://georges154.github.io/La-Bombe/",tags:["Soirée","1 téléphone"],c1:"#ffd23f",c2:"#ff3b3b",new:true},
+  {name:"Song Guesser",emoji:"🎧",desc:"Devine les sons : défi du jour, blind test et séries.",url:"https://georges154.github.io/Song-Guesser/",tags:["Musique","Classement"],c1:"#ff3d7f",c2:"#29e0ff"},
+  {name:"Prochain jeu…",emoji:"🔒",desc:"Un nouveau jeu arrive bientôt.",tags:["Bientôt"]}
+];
+
+document.getElementById("site").textContent=SITE;document.title=SITE;
+const grid=document.getElementById("grid");
+GAMES.forEach(g=>{
+  const live=!!g.url,card=document.createElement(live?"a":"div");
+  card.className="card"+(live?"":" soon");
+  if(live)card.href=g.url;
+  card.style.setProperty("--a",g.c1||"#ff3d7f");card.style.setProperty("--b",g.c2||"#29e0ff");
+  const tile=document.createElement("div");tile.className="tile";tile.textContent=g.emoji;tile.setAttribute("aria-hidden","true");
+  const info=document.createElement("div");info.className="info";
+  const n=document.createElement("p");n.className="name";n.textContent=g.name;
+  const d=document.createElement("p");d.className="desc";d.textContent=g.desc;
+  const t=document.createElement("div");t.className="tags";
+  (g.tags||[]).forEach(x=>{const s=document.createElement("span");s.textContent=x;t.appendChild(s)});
+  info.append(n,d,t);card.append(tile,info);
+  if(live){const go=document.createElement("span");go.className="go";go.textContent="➜";go.setAttribute("aria-hidden","true");card.appendChild(go)}
+  if(g.new&&live){const b=document.createElement("span");b.className="badge";b.textContent="Nouveau";card.appendChild(b)}
+  grid.appendChild(card);
+});
+const live=GAMES.filter(g=>g.url).length;
+document.getElementById("count").textContent=live+(live>1?" jeux disponibles":" jeu disponible");
+</script>
+</body>
+</html>
